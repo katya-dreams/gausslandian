@@ -3,15 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hello World</title>
+    <link rel="stylesheet" href="styles.css">
+    <title>Gausslandian Translator</title>
   </head>
   <body>
-    <h1>Hello, World!</h1>
-    <div id="translation-container">
-      <input type="text" id="input-text" placeholder="Enter text to translate" />
-      <button id="translate-to-gauss-button" onclick="translateToGauss()">Translate English to Gausslandian</button>
-      <button id="translate-to-english-button" onclick="translateToEnglish()">Translate Gausslandian to English (1 word only, no periods)</button>
-      <p id="translated-text" style="font-family: Arial;white-space: pre-wrap;"></p>
+    <div class="inner-body">
+      <h1>Gausslandian Translator</h1>
+      <div id="translation-container">
+        <input type="text" id="input-text" class="text-box" placeholder="Enter text to translate" /><br />
+        <button id="translate-to-gauss-button" class="translate-button" onclick="translateToGauss()">Translate English to Gausslandian</button>
+        <button id="translate-to-english-button" class="translate-button" onclick="translateToEnglish()">Translate Gausslandian to English</button><br />
+        (Gausslandian to English translation currently only supports single words with no periods.)
+        <div class="translation-output">
+          <p id="translated-text" class="translated-text"></p>
+        </div>
+      </div>
     </div>
     <script type="module" src="app.js"></script>
   </body>
