@@ -21,7 +21,7 @@ export function engToGauss(toTranslate){
     let [wordGroup, translatedWordGroup, translation] = ["","",""];
     toTranslate = toTranslate.replace(/\s/g, " "); // normalize spaces. maybe need to change html charset?
     while (i <= toTranslate.length){
-        if (i<toTranslate.length && !(' .-'.includes(toTranslate.charAt(i)))){
+        if (i<toTranslate.length && !(' .-'.includes(toTranslate.at(i)))){
             // we have yet to reach a word boundary
             i++;
             continue;
@@ -29,23 +29,31 @@ export function engToGauss(toTranslate){
         // we have either reached a word boundary or are at the end of the sentence
 
         wordGroup = toTranslate.substr(substrStart, i-substrStart);
+        console.log(`wordGroup: ${wordGroup}`);
         translatedWordGroup = wordToGauss(wordGroup);
         
-        // replace ending spaces unless followed by a period
         // todo: can I make this a regex?
-        if (
+        // wordToGauss appends a ' ' after parentheses groups for ease of concattenation, but don't do that at the end of the string
+        if (i === toTranslate.length && translatedWordGroup.endsWith(') ')){
+            translatedWordGroup = translatedWordGroup.slice(0, -1);
+        }
+        // non-paren groups replace trailing space with dash if followed by a space or end of string
+        else if (
             translatedWordGroup.length > 0
             && translatedWordGroup.at(-1) === " "
             && (
-                (i < toTranslate.length && toTranslate.charAt(i) === " ") ||
+                (i < toTranslate.length && toTranslate.at(i) === " ") ||
                 i == toTranslate.length
             )
         ){
+            console.log(`replacing trailing space with dash for group ${translatedWordGroup}`);
             translatedWordGroup = translatedWordGroup.slice(0, -1) + '-';
         }
 
         translation = translation.concat(translatedWordGroup);
-        translation = translation.concat(toTranslate.charAt(i));
+        if (i < toTranslate.length){
+            translation = translation.concat(toTranslate.at(i));
+        }
         substrStart = ++i;
         translatedWordGroup = "";
     }
@@ -61,7 +69,7 @@ function wordToGauss(toTranslate){
     let translatedString="";
     for (let i=0; i<toTranslate.length; i++){
         // get current letter to translate
-        let currentLetter = toTranslate.charAt(i);
+        let currentLetter = toTranslate.at(i);
         let currentLetterAscii = currentLetter.charCodeAt(0);
 
         if (currentLetterAscii < minAscii || currentLetterAscii > maxAscii){
@@ -88,18 +96,18 @@ function wordToGauss(toTranslate){
             translatedString = translatedString.slice(0, -5) + '(' + translatedString.slice(-5) + ') ';
         }
     }
-  
-  return translatedString;
+    return translatedString;
 }
 
-
+// gets all english characters that could translate to the gaussian letter at the given index in the word
 function getEngLetterOptions(originalIndex){
     let letterOpts = [];
     // todo: remove duplicate capitals/lowercase
     // todo: add extended ascii
     for (let i = minAscii + originalIndex; i < maxAsciiStandard; i= i+16){
         // skip unprintable chars if we expand this to non-standard ascii
-        if (i==32) continue;
+        // also skip lowercase for printability since we already have uppercase
+        if (i==32 || (i >= 97 && i <= 122)) continue;
         letterOpts.push(String.fromCharCode(i));
     }
     return letterOpts;
@@ -115,6 +123,7 @@ function isAsciiLetter(char) {
   return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
 }
 
+// sorter for returning character options for each gaussian letter
 function sortByCategory(a,b){
     const aCode = a.charCodeAt(0);
     const bCode = b.charCodeAt(0);
@@ -222,7 +231,7 @@ function fiveLetterGaussToEng(toTranslate, isParentheses=0, followingChar=''){
     }
 
     while (i<toTranslate.length){
-        const gaussLetter = toTranslate.charAt(i);
+        const gaussLetter = toTranslate.at(i);
         if (gaussLetter === ' '){
             letterGroups.push(getSpaceMultipleOptions(i).flat());
             i++;
@@ -231,7 +240,7 @@ function fiveLetterGaussToEng(toTranslate, isParentheses=0, followingChar=''){
         const gaussIndex = gaussAlphabet.indexOf(gaussLetter); //todo: make a hash?
         const engOptions = getEngLetterOptions(mod(gaussIndex - i, 16));
         letterGroups.push(engOptions);
-        console.log(`gaussLetter: ${gaussLetter}, gaussIndex: ${gaussIndex}, gaussIndexAdjusted: ${mod(gaussIndex-i),16}, engOptions: ${engOptions}`);
+        console.log(`gaussLetter: ${gaussLetter}, gaussIndex: ${gaussIndex}, gaussIndexAdjusted: ${mod(gaussIndex-i,16)}, engOptions: ${engOptions}`);
         i++;
     }
 
@@ -239,8 +248,11 @@ function fiveLetterGaussToEng(toTranslate, isParentheses=0, followingChar=''){
     // so append the space options to the last letter group
     // This does not apply to parentheses groups and to the last word in a sentence
     // or to singular dashes
+    console.log(`debug: isParentheses: ${isParentheses}, toTranslate.at(-1): ${toTranslate.at(-1)}, toTranslate.length: ${toTranslate.length}, followingChar: ${followingChar}`);
     
-    if (!isParentheses && toTranslate.charAt(-1) === '-' && toTranslate.length > 1 && followingChar != '.'){
+    if (!isParentheses && toTranslate.at(-1) === '-' && toTranslate.length > 1 && followingChar != '.'){
+        i--;
+        console.log(`debug: last letter is a dash, appending space options to last letter group`);
         letterGroups[i] = [...letterGroups[i], ...getSpaceMultipleOptions(i).flat()];
     }
     return letterGroups;
