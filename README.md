@@ -13,34 +13,22 @@ Currently, this only supports single-word translations.
 Each line returns the possible character options for each character of the Gausslandian word. Read top to bottom and pick out the letters from each group that make the most sense, until I can make display this in a more readable way/add word guessing.
 
 ## Status
-Development in-progress.
+Development in-progress, mostly functional
 
 MVP TODO:
 
 Rules checks:
-- Does the first space in a parentheses group also get replaced with 1/x? ANSWER: YES
-- Are ? and ! in a 5-letter word treated as the end of a sentence (for - appending behavior?)
 - Is a hyphenated word treated as two words? What happens with the -?
-- Are double spaces allowed? In both parentheses and not? What about at the end of a sentence?
-    - ANSWER: at least yes in parentheses (disappointed => "(171  ) (--8+5) 11")
 
 Eng to Gauss:
 - Verify extended ascii mapping for accented characters
 
-Gauss to Eng:
-- Display output of Gauss->English character options more readably (ex, output all permutations)
-
-- Verify both translations against most in-game texts
-
 
 Target TODO:
-- Support translating multiple Gaussian words at the same time (human-parsed into words first)
+- Support translating multiple Gaussian words at the same time
 - Larger input box
-- Enter submits input
-- Add CSS
 - Add instructions/info on live page
 - Detect invalid Gausslandian syntax
-- Support translating full Gausslandian sentences to English (automatic word parsing)
 - Display output of Gauss->English word options more readably (ex, multiple ways to break up 1-2 letter character chunks into words)
 - Misc code efficiency improvements
 
@@ -56,19 +44,32 @@ Stretch Goal TODO:
 ## Gausslandian Character Conversion
 
 The Gausslandian language contains 16 characters, with a repeated space character:
-[ TODO ]
+[ '-', '+', '=', '/', ' ', '1', '2', '4', '5', '6', '7', '8', '9', ' ', 'x', '!' ]
 
-Starting with A='1', we can loop over these through the alphabet
+To determine which English characters translate to which Gausslandian characters, use the decimal ASCII code of the English character, modulo 16 (the number of Gausslandian characters). This is the base index of the character in the Gausslandian alphabet.
+
+EX: A = 65
+65 MOD 16 = 1
+'+' is the 1st Gausslandian character (0-indexed), so A translates to +.
+
+When combining characters into words, the characters are further shifted forward based on their index in the word.
+
+EX: 'AT'
+1. A is the first character, at index 0 in our word. Its Gausslandian index is 1, as shown above. 1+0 = 1, so it stays transcribed as '+'.
+2. T is the second character, at index 1 in our word. Its Gausslandian index is 4. 4+1 = 5, so instead of ' ' (the Gauss character at index 4), it is transcribed as '1' (the Gauss character at index 4+1)
+So, AT => '+1'
+
+Upper and Lowercase letters have the same Gausslandian index, so translation does not differ with different capitalization.
 
 ### Character Conversion Exceptions
 
-This translator only supports ascii characters 32-126. Other ascii characters have not appeared in the game, to be able to verify their translation.
+This translator only supports ascii characters 32-126. Other ascii characters have not appeared in the game, to be able to verify their translation. (TODO: Add accented E)
 
-Periods and spaces (and dashes?) are not converted to Gausslandian characters. (This makes it ambiguous to tell if a space is pre-existing or translated, though...)
+Periods, spaces, and dashes are not converted to Gausslandian characters. (This makes it ambiguous to tell if a space is pre-existing or translated, though...)
 Example: "Hello World." => "(52x!/)- (4- !5) ."
 
 When the first letter of a word is one of the two space characters, the letter is replaced with the next letter in the Gausslandian character set.
-Example: 'WORD' => ' ORD' => 'WORD'.
+Example: 'WORD' => ' ORD' => 'WORD'. (TODO REAL EXAMPLE)
 
 When a word ends with a space character, the space is replaced with a '-', unless the space is the last character in a 5-character parenthesis group or the last word in a sentence.
 Examples: 
@@ -80,7 +81,9 @@ Examples:
 
 ### Special characters
 
-Special characters like commas and exclamation points are treated as part of the word they are attached to.
+Special characters like commas and exclamation points are treated as part of the word they are attached to, and translated to their Gausslandian equivalent.
+
+EX: (add example)
 
 ### Parentheses
 
