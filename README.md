@@ -5,9 +5,12 @@ Gausslandian Translator for the game Stip
 
 Hosted at https://katya-dreams.github.io/gausslandian/ 
 
-Detailed instructions TBD.
+To translate from English to Gausslandian: Enter your English text and click the 'English to Gausslandian' button. 
+There are no restrictions on text length/structure.
 
-For Gausslandian -> English: The same Gausslandian character can match multiple English characters, so each line returns the possible character options for each character of the original word. Read top to bottom and pick out the letters from each group that make the most sense, until I can make this more readable.
+To translate from Gausslandian to English: Enter your Gausslandian text and click the 'Gausslandian to English' button.
+Currently, this only supports single-word translations.
+Each line returns the possible character options for each character of the Gausslandian word. Read top to bottom and pick out the letters from each group that make the most sense, until I can make display this in a more readable way/add word guessing.
 
 ## Status
 Development in-progress.

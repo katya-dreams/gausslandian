@@ -11,12 +11,17 @@ const gaussAlphabet = [
     '-', '+', '=', '/', ' ', '1', '2', '4', '5', '6', '7', '8', '9', ' ', 'x', '!'
 ]
 
+// global settings - todo move elsewhere?
+let etgSettings = {};
+let gteSettings = {};
+
 /* 
 Handles English to Gausslandian Translation.
 Identifies word groups in the given string and concats their translations,
 as well as managing punctuation-dependent trailing space replacement.
 */
-export function engToGauss(toTranslate){
+export function engToGauss(toTranslate, settings={}){
+    etgSettings = settings.etg || {};
     let [i, substrStart]= [0,0];
     let [wordGroup, translatedWordGroup, translation] = ["","",""];
     toTranslate = toTranslate.replace(/\s/g, " "); // normalize spaces. maybe need to change html charset?
@@ -30,7 +35,7 @@ export function engToGauss(toTranslate){
 
         wordGroup = toTranslate.substr(substrStart, i-substrStart);
         console.log(`wordGroup: ${wordGroup}`);
-        translatedWordGroup = wordToGauss(wordGroup);
+        translatedWordGroup = wordToGauss(wordGroup, etgSettings);
         
         // todo: can I make this a regex?
         // wordToGauss appends a ' ' after parentheses groups for ease of concattenation, but don't do that at the end of the string
@@ -61,8 +66,10 @@ export function engToGauss(toTranslate){
 }
 
 // UNFINISHED
-export function gaussToEng(toTranslate){
-    return gaussWordToEng(toTranslate).map((x)=>letterListToString(x));
+export function gaussToEng(toTranslate, settings={}){
+    gteSettings = settings.gte || {};
+    const stripPeriods = toTranslate.replace(/\./g,"");
+    return gaussWordToEng(stripPeriods).map((x)=>letterListToString(x));
 }
 
 function wordToGauss(toTranslate){
@@ -75,6 +82,10 @@ function wordToGauss(toTranslate){
         if (currentLetterAscii < minAscii || currentLetterAscii > maxAscii){
             // if the character is outside the convertable ascii range, append a ?
             translatedString=translatedString.concat('?');
+        }
+        else if (!etgSettings.translateNumbers && currentLetterAscii >= 48 && currentLetterAscii <= 57){
+            // leave numbers as-is if the setting is off
+            translatedString=translatedString.concat(currentLetter);
         }
         else {
             // adjust index for location in the string
@@ -102,12 +113,13 @@ function wordToGauss(toTranslate){
 // gets all english characters that could translate to the gaussian letter at the given index in the word
 function getEngLetterOptions(originalIndex){
     let letterOpts = [];
-    // todo: remove duplicate capitals/lowercase
+    let excludeNumbers = gteSettings.exclude_numbers || false;
     // todo: add extended ascii
     for (let i = minAscii + originalIndex; i < maxAsciiStandard; i= i+16){
         // skip unprintable chars if we expand this to non-standard ascii
         // also skip lowercase for printability since we already have uppercase
         if (i==32 || (i >= 97 && i <= 122)) continue;
+        if (excludeNumbers && i >= 48 && i <= 57) continue;
         letterOpts.push(String.fromCharCode(i));
     }
     return letterOpts;
